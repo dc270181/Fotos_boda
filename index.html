@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Fotos de nuestra boda</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Italianno&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --ink:#5c463b;
+      --muted:#765f52;
+      --gold:#c9a46d;
+      --rose:#cb8276;
+      --rose-dark:#b97065;
+      --panel:rgba(250,239,226,.88);
+    }
+    html, body {
+      margin:0;
+      min-height:100%;
+      background:#ece5da;
+    }
+    body {
+      font-family:"Cormorant Garamond", Georgia, serif;
+      color:var(--ink);
+    }
+    .page {
+      width:min(100%, 720px);
+      margin:0 auto;
+      min-height:100svh;
+      background:url("fondo-boda.png") center top / 100% 100% no-repeat;
+      box-shadow:0 12px 44px rgba(70,50,38,.16);
+    }
+    .content {
+      width:min(80%, 500px);
+      margin:0 auto;
+      text-align:center;
+      padding:7rem 0 5rem;
+    }
+    .names {
+      font-family:"Italianno", cursive;
+      font-size:clamp(3.1rem, 9vw, 4.3rem);
+      line-height:.9;
+      margin:0 0 .35rem;
+    }
+    .date {
+      font-size:.85rem;
+      letter-spacing:.28rem;
+      color:var(--muted);
+    }
+    .rule {
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:.7rem;
+      margin:1rem auto 1.25rem;
+    }
+    .rule::before,.rule::after {
+      content:"";
+      width:4.7rem;
+      height:1px;
+      background:var(--gold);
+    }
+    .rule span {
+      color:#d98b7e;
+      font-size:1.2rem;
+    }
+    h1 {
+      font-family:"Italianno", cursive;
+      font-weight:400;
+      font-size:clamp(2.55rem, 7.2vw, 3.5rem);
+      line-height:1;
+      margin:0 0 .7rem;
+    }
+    .pinkrule {
+      width:9.5rem;
+      height:2px;
+      margin:0 auto 1rem;
+      background:linear-gradient(90deg,transparent,#da8f82 20%,#da8f82 80%,transparent);
+    }
+    .copy {
+      font-size:clamp(1.03rem, 3.3vw, 1.22rem);
+      line-height:1.38;
+      color:#6f5b4f;
+    }
+    .mesa {
+      width:min(78%, 330px);
+      margin:1.35rem auto 1.15rem;
+      padding:.62rem 1.2rem .75rem;
+      font-family:"Italianno", cursive;
+      font-size:clamp(2.5rem, 7.3vw, 3.2rem);
+      line-height:1;
+      background:rgba(246,220,210,.82);
+      border:2px solid #d5ad76;
+      border-radius:32px;
+      box-shadow:inset 0 0 0 4px rgba(255,255,255,.55);
+    }
+    input[type=file] { display:none; }
+    .picker {
+      display:block;
+      width:100%;
+      padding:1rem .9rem .9rem;
+      border:2px dashed #c69a63;
+      border-radius:18px;
+      background:var(--panel);
+      cursor:pointer;
+      -webkit-tap-highlight-color:transparent;
+    }
+    .camera {
+      display:block;
+      font-size:1.8rem;
+      margin-bottom:.2rem;
+    }
+    .picktitle {
+      display:block;
+      font-size:.95rem;
+      letter-spacing:.14rem;
+      font-weight:600;
+    }
+    .hint {
+      display:block;
+      margin-top:.2rem;
+      font-size:.95rem;
+      color:#806b5e;
+    }
+    .counter {
+      min-height:2.2rem;
+      margin-top:.65rem;
+      padding:.45rem .6rem;
+      background:rgba(236,223,210,.62);
+      font-size:.9rem;
+      color:#887267;
+    }
+    button {
+      width:100%;
+      margin-top:.7rem;
+      padding:.9rem .7rem;
+      border:0;
+      border-radius:8px;
+      background:linear-gradient(135deg,var(--rose),var(--rose-dark));
+      color:#fff;
+      font-family:"Cormorant Garamond", Georgia, serif;
+      font-size:1rem;
+      letter-spacing:.09rem;
+      cursor:pointer;
+      box-shadow:0 5px 14px rgba(110,68,58,.14);
+    }
+    button:disabled { opacity:.5; cursor:default; }
+    #estado {
+      min-height:1.8rem;
+      margin-top:.8rem;
+      font-size:1rem;
+      line-height:1.35;
+    }
+    .ok { color:#687862; }
+    .err { color:#a45a56; }
+    .prog { color:#876f63; font-style:italic; }
+    .footer {
+      margin-top:1.15rem;
+    }
+    .footerline {
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:.6rem;
+      margin-bottom:.25rem;
+    }
+    .footerline::before,.footerline::after {
+      content:"";
+      width:5rem;
+      height:1px;
+      background:var(--gold);
+    }
+    .footerline span { color:#d78a7d; font-size:1.1rem; }
+    .thanks {
+      font-family:"Italianno", cursive;
+      font-size:clamp(1.85rem, 5.6vw, 2.35rem);
+      line-height:1.05;
+    }
+    .upload-frame {
+      width:0;height:0;border:0;visibility:hidden;position:absolute;
+    }
+    @media (max-width:520px) {
+      .page { min-height:auto; }
+      .content {
+        width:80%;
+        padding:6.4rem 0 4rem;
+      }
+      .names { margin-left:3.2rem; }
+      .date { margin-left:2.3rem; letter-spacing:.2rem; }
+      h1 { max-width:95%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <main class="content">
+      <div class="names">Sheyla &amp; Daniel</div>
+      <div class="date">3 DE OCTUBRE DE 2026</div>
+      <div class="rule"><span>♡</span></div>
+      <h1>¡Queremos ver la boda<br>desde vuestros ojos!</h1>
+      <div class="pinkrule"></div>
+      <div class="copy">
+        Hay momentos que nosotros no podremos ver…<br>
+        pero vosotros sí.<br><br>
+        Ayudadnos a guardar esas miradas, risas y pequeños instantes
+        que harán inolvidable nuestro día.
+      </div>
+      <div class="mesa" id="mesaLabel">Mesa 1</div>
+      <label class="picker" for="fotos">
+        <span class="camera">📷</span>
+        <span class="picktitle">SELECCIONAR FOTOGRAFÍAS</span>
+        <span class="hint">Puedes seleccionar varias a la vez</span>
+      </label>
+      <input type="file" id="fotos" accept="image/*" multiple onchange="actualizarContador()">
+      <div class="counter" id="contador">Ninguna fotografía seleccionada</div>
+      <button id="boton" onclick="subirFotos()">COMPARTIR NUESTROS RECUERDOS ♡</button>
+      <div id="estado"></div>
+      <div class="footer">
+        <div class="footerline"><span>♡</span></div>
+        <div class="thanks">Gracias por ayudarnos a guardar<br>un pedacito de este día.</div>
+      </div>
+    </main>
+  </div>
+
+  <iframe id="uploadFrame" name="uploadFrame" class="upload-frame"></iframe>
+
+  <form id="uploadForm" method="POST" action="https://script.google.com/macros/s/AKfycbxGV95qzcF6pOTo3AHpVAWnfiZLJOFG-sOznFpBI2jNffaRk66YvfI7POEomrZVwn84/exec" target="uploadFrame" style="display:none">
+    <input type="hidden" name="mesa" id="formMesa">
+    <input type="hidden" name="nombre" id="formNombre">
+    <input type="hidden" name="tipo" id="formTipo">
+    <input type="hidden" name="base64" id="formBase64">
+    <input type="hidden" name="token" id="formToken">
+  </form>
+
+  <script>
+    const ENDPOINT = "https://script.google.com/macros/s/AKfycbxGV95qzcF6pOTo3AHpVAWnfiZLJOFG-sOznFpBI2jNffaRk66YvfI7POEomrZVwn84/exec";
+    const params = new URLSearchParams(window.location.search);
+    const MESA = params.get("mesa") || "1";
+    document.getElementById("mesaLabel").textContent = "Mesa " + MESA;
+
+    const form = document.getElementById("uploadForm");
+    let resolverPendiente = null;
+    let tokenPendiente = null;
+
+    window.addEventListener("message", function(event) {
+      if (!event.data || typeof event.data !== "object") return;
+      if (!tokenPendiente || event.data.token !== tokenPendiente) return;
+
+      const resolver = resolverPendiente;
+      resolverPendiente = null;
+      tokenPendiente = null;
+
+      if (!resolver) return;
+      event.data.ok
+        ? resolver.resolve(event.data)
+        : resolver.reject(new Error(event.data.error || "Error al subir la fotografía"));
+    });
+
+    function actualizarContador() {
+      const archivos = document.getElementById("fotos").files;
+      document.getElementById("contador").textContent =
+        !archivos.length ? "Ninguna fotografía seleccionada" :
+        archivos.length === 1 ? "1 fotografía seleccionada" :
+        archivos.length + " fotografías seleccionadas";
+    }
+
+    async function subirFotos() {
+      const input = document.getElementById("fotos");
+      const archivos = input.files;
+      const estado = document.getElementById("estado");
+      const boton = document.getElementById("boton");
+
+      if (!archivos.length) {
+        estado.innerHTML = "<span class='err'>Selecciona al menos una fotografía.</span>";
+        return;
+      }
+
+      boton.disabled = true;
+      let completadas = 0;
+
+      try {
+        for (let i = 0; i < archivos.length; i++) {
+          estado.innerHTML = "<span class='prog'>Guardando recuerdo " + (i + 1) + " de " + archivos.length + "…</span>";
+          const base64 = await convertirABase64(archivos[i]);
+          await enviarArchivo({
+            nombre: archivos[i].name,
+            tipo: archivos[i].type || "image/jpeg",
+            base64
+          });
+          completadas++;
+        }
+
+        estado.innerHTML =
+          "<span class='ok'>✓ " + completadas +
+          (completadas === 1 ? " fotografía guardada." : " fotografías guardadas.") +
+          "<br>¡Gracias por regalarnos estos recuerdos! ♡</span>";
+
+        input.value = "";
+        actualizarContador();
+      } catch (error) {
+        estado.innerHTML = "<span class='err'>No hemos podido subir una fotografía. Inténtalo de nuevo.</span>";
+        console.error(error);
+      }
+
+      boton.disabled = false;
+    }
+
+    function convertirABase64(archivo) {
+      return new Promise((resolve,reject) => {
+        const reader = new FileReader();
+        reader.onload = e => resolve(e.target.result.split(",")[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(archivo);
+      });
+    }
+
+    function enviarArchivo(datos) {
+      return new Promise((resolve,reject) => {
+        const token = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2));
+        resolverPendiente = {resolve,reject};
+        tokenPendiente = token;
+
+        document.getElementById("formMesa").value = MESA;
+        document.getElementById("formNombre").value = datos.nombre;
+        document.getElementById("formTipo").value = datos.tipo;
+        document.getElementById("formBase64").value = datos.base64;
+        document.getElementById("formToken").value = token;
+        form.action = ENDPOINT;
+        form.submit();
+
+        setTimeout(() => {
+          if (tokenPendiente === token && resolverPendiente) {
+            const pendiente = resolverPendiente;
+            resolverPendiente = null;
+            tokenPendiente = null;
+            pendiente.reject(new Error("Tiempo de espera agotado"));
+          }
+        }, 60000);
+      });
+    }
+  </script>
+</body>
+</html>
