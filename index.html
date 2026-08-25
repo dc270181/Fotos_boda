@@ -306,6 +306,141 @@
       }
     }
   </style>
+
+<style>
+/* AJUSTE MÓVIL REAL para iPhone y Android habituales (hasta 520 CSS px) */
+@media (max-width: 520px) {
+  .page {
+    min-height: 100svh !important;
+    padding:
+      max(16px, env(safe-area-inset-top))
+      14px
+      max(24px, calc(env(safe-area-inset-bottom) + 16px)) !important;
+  }
+
+  .frame {
+    inset: 14px 10px 14px !important;
+  }
+
+  .content {
+    width: 84% !important;
+    padding: 44px 0 12px !important;
+  }
+
+  .names {
+    font-size: 2.95rem !important;
+    line-height: .88 !important;
+    margin: 0 0 .08rem !important;
+  }
+
+  .date {
+    font-size: .66rem !important;
+    letter-spacing: .16rem !important;
+  }
+
+  .rule {
+    margin: .48rem auto .62rem !important;
+    gap: .5rem !important;
+  }
+
+  .rule::before,
+  .rule::after {
+    width: 3.2rem !important;
+  }
+
+  .rule span {
+    font-size: 1.15rem !important;
+  }
+
+  h1 {
+    font-size: 2.15rem !important;
+    line-height: .94 !important;
+    margin: 0 auto .35rem !important;
+  }
+
+  .pinkrule {
+    width: 6.8rem !important;
+    margin-bottom: .5rem !important;
+  }
+
+  .copy {
+    font-size: .88rem !important;
+    line-height: 1.22 !important;
+    max-width: 20rem !important;
+  }
+
+  .copy + .copy {
+    margin-top: .45rem !important;
+  }
+
+  .mesa {
+    width: 70% !important;
+    margin: .68rem auto .62rem !important;
+    padding: .34rem .8rem .42rem !important;
+    font-size: 2.15rem !important;
+    border-radius: 999px !important;
+  }
+
+  .picker {
+    padding: .5rem .55rem .46rem !important;
+    border-radius: 12px !important;
+  }
+
+  .camera {
+    font-size: 1.18rem !important;
+    margin-bottom: 0 !important;
+  }
+
+  .picktitle {
+    font-size: .72rem !important;
+    letter-spacing: .075rem !important;
+  }
+
+  .hint {
+    margin-top: 0 !important;
+    font-size: .72rem !important;
+  }
+
+  .counter {
+    min-height: 1.55rem !important;
+    margin-top: .3rem !important;
+    padding: .25rem .4rem !important;
+    font-size: .7rem !important;
+  }
+
+  button {
+    margin-top: .35rem !important;
+    padding: .58rem .5rem !important;
+    font-size: .78rem !important;
+    letter-spacing: .055rem !important;
+  }
+
+  #estado {
+    min-height: 1.1rem !important;
+    margin-top: .3rem !important;
+    font-size: .72rem !important;
+  }
+
+  .footer {
+    margin-top: .35rem !important;
+  }
+
+  .footerline {
+    margin-bottom: .06rem !important;
+  }
+
+  .footerline::before,
+  .footerline::after {
+    width: 3.6rem !important;
+  }
+
+  .thanks {
+    font-size: 1.45rem !important;
+    line-height: 1 !important;
+  }
+}
+</style>
+
 </head>
 
 <body>
