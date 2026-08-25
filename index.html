@@ -513,27 +513,6 @@
 
     document.getElementById("mesaLabel").textContent = "Mesa " + MESA;
 
-    const form = document.getElementById("uploadForm");
-    let resolverPendiente = null;
-    let tokenPendiente = null;
-
-    window.addEventListener("message", function(event) {
-      if (!event.data || typeof event.data !== "object") return;
-      if (!tokenPendiente || event.data.token !== tokenPendiente) return;
-
-      const resolver = resolverPendiente;
-      resolverPendiente = null;
-      tokenPendiente = null;
-
-      if (!resolver) return;
-
-      if (event.data.ok) {
-        resolver.resolve(event.data);
-      } else {
-        resolver.reject(new Error(event.data.error || "Error al subir la fotografía"));
-      }
-    });
-
     function actualizarContador() {
       const archivos = document.getElementById("fotos").files;
       document.getElementById("contador").textContent =
@@ -546,7 +525,7 @@
 
     async function subirFotos() {
       const input = document.getElementById("fotos");
-      const archivos = input.files;
+      const archivos = Array.from(input.files || []);
       const estado = document.getElementById("estado");
       const boton = document.getElementById("boton");
 
@@ -556,49 +535,144 @@
       }
 
       boton.disabled = true;
+      input.disabled = true;
+
       let completadas = 0;
+      let fallidas = 0;
 
-      try {
-        for (let i = 0; i < archivos.length; i++) {
-          estado.innerHTML =
-            "<span class='prog'>Guardando recuerdo " +
-            (i + 1) +
-            " de " +
-            archivos.length +
-            "…</span>";
-
-          const base64 = await convertirABase64(archivos[i]);
-
-          await enviarArchivo({
-            nombre: archivos[i].name,
-            tipo: archivos[i].type || "image/jpeg",
-            base64
-          });
-
-          completadas++;
-        }
+      for (let i = 0; i < archivos.length; i++) {
+        const archivo = archivos[i];
 
         estado.innerHTML =
-          "<span class='ok'>✓ " +
-          completadas +
+          "<span class='prog'>Preparando y guardando " +
+          (i + 1) + " de " + archivos.length + "…</span>";
+
+        try {
+          const preparada = await prepararImagen(archivo);
+
+          // Dos intentos extra si una subida concreta falla.
+          await ejecutarConReintentos(
+            () => enviarArchivo(preparada),
+            3,
+            900
+          );
+
+          completadas++;
+
+          estado.innerHTML =
+            "<span class='prog'>✓ " + completadas +
+            " de " + archivos.length + " guardadas…</span>";
+
+          // Pequeña pausa para dar tiempo a Apps Script/Drive entre archivos.
+          await esperar(450);
+
+        } catch (error) {
+          console.error("Error con", archivo.name, error);
+          fallidas++;
+        }
+      }
+
+      if (fallidas === 0) {
+        estado.innerHTML =
+          "<span class='ok'>✓ " + completadas +
           (completadas === 1
             ? " fotografía guardada."
             : " fotografías guardadas.") +
           "<br>¡Gracias por regalarnos estos recuerdos! ♡</span>";
-
         input.value = "";
         actualizarContador();
-
-      } catch (error) {
+      } else {
         estado.innerHTML =
-          "<span class='err'>No hemos podido subir una fotografía. Inténtalo de nuevo.</span>";
-        console.error(error);
+          "<span class='err'>Se han guardado " + completadas +
+          " de " + archivos.length + " fotografías." +
+          "<br>Vuelve a intentarlo con las " + fallidas +
+          " que faltan.</span>";
       }
 
+      input.disabled = false;
       boton.disabled = false;
     }
 
-    function convertirABase64(archivo) {
+    async function prepararImagen(archivo) {
+      // GIF no se recomprime para no perder animación.
+      if (archivo.type === "image/gif") {
+        return {
+          nombre: archivo.name,
+          tipo: archivo.type,
+          base64: await archivoABase64(archivo)
+        };
+      }
+
+      // Cargamos la imagen seleccionada en el navegador.
+      const bitmap = await cargarImagen(archivo);
+
+      const MAX_LADO = 2200;
+      const anchoOriginal = bitmap.width;
+      const altoOriginal = bitmap.height;
+      const escala = Math.min(1, MAX_LADO / Math.max(anchoOriginal, altoOriginal));
+
+      const ancho = Math.max(1, Math.round(anchoOriginal * escala));
+      const alto = Math.max(1, Math.round(altoOriginal * escala));
+
+      const canvas = document.createElement("canvas");
+      canvas.width = ancho;
+      canvas.height = alto;
+
+      const ctx = canvas.getContext("2d", { alpha: false });
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, ancho, alto);
+      ctx.drawImage(bitmap, 0, 0, ancho, alto);
+
+      if (bitmap.close) bitmap.close();
+
+      const blob = await canvasABlob(canvas, "image/jpeg", 0.84);
+      const baseName = (archivo.name || "foto").replace(/\.[^.]+$/, "");
+
+      return {
+        nombre: baseName + ".jpg",
+        tipo: "image/jpeg",
+        base64: await blobABase64(blob)
+      };
+    }
+
+    async function cargarImagen(archivo) {
+      if ("createImageBitmap" in window) {
+        try {
+          return await createImageBitmap(archivo, { imageOrientation: "from-image" });
+        } catch (e) {
+          // Safari puede fallar con algunos formatos; usamos fallback.
+        }
+      }
+
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(archivo);
+        const img = new Image();
+
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          resolve(img);
+        };
+
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          reject(new Error("No se ha podido leer la imagen."));
+        };
+
+        img.src = url;
+      });
+    }
+
+    function canvasABlob(canvas, tipo, calidad) {
+      return new Promise((resolve, reject) => {
+        canvas.toBlob(
+          blob => blob ? resolve(blob) : reject(new Error("No se ha podido preparar la imagen.")),
+          tipo,
+          calidad
+        );
+      });
+    }
+
+    function archivoABase64(archivo) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = e => resolve(e.target.result.split(",")[1]);
@@ -607,32 +681,113 @@
       });
     }
 
+    function blobABase64(blob) {
+      return archivoABase64(blob);
+    }
+
+    async function ejecutarConReintentos(fn, intentos, esperaMs) {
+      let ultimoError;
+
+      for (let intento = 1; intento <= intentos; intento++) {
+        try {
+          return await fn();
+        } catch (error) {
+          ultimoError = error;
+          if (intento < intentos) {
+            await esperar(esperaMs * intento);
+          }
+        }
+      }
+
+      throw ultimoError;
+    }
+
+    function esperar(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
     function enviarArchivo(datos) {
       return new Promise((resolve, reject) => {
         const token = crypto.randomUUID
           ? crypto.randomUUID()
           : Date.now() + "-" + Math.random().toString(36).slice(2);
 
-        resolverPendiente = { resolve, reject };
-        tokenPendiente = token;
+        const iframeName = "upload_" + token.replace(/[^a-zA-Z0-9_-]/g, "");
+        const iframe = document.createElement("iframe");
+        iframe.name = iframeName;
+        iframe.className = "upload-frame";
+        iframe.setAttribute("aria-hidden", "true");
+        document.body.appendChild(iframe);
 
-        document.getElementById("formMesa").value = MESA;
-        document.getElementById("formNombre").value = datos.nombre;
-        document.getElementById("formTipo").value = datos.tipo;
-        document.getElementById("formBase64").value = datos.base64;
-        document.getElementById("formToken").value = token;
-
+        const form = document.createElement("form");
+        form.method = "POST";
         form.action = ENDPOINT;
-        form.submit();
+        form.target = iframeName;
+        form.style.display = "none";
 
-        setTimeout(() => {
-          if (tokenPendiente === token && resolverPendiente) {
-            const pendiente = resolverPendiente;
-            resolverPendiente = null;
-            tokenPendiente = null;
-            pendiente.reject(new Error("Tiempo de espera agotado"));
+        const campos = {
+          mesa: MESA,
+          nombre: datos.nombre,
+          tipo: datos.tipo,
+          base64: datos.base64,
+          token: token
+        };
+
+        Object.entries(campos).forEach(([nombre, valor]) => {
+          const input = document.createElement("input");
+          input.type = "hidden";
+          input.name = nombre;
+          input.value = valor;
+          form.appendChild(input);
+        });
+
+        document.body.appendChild(form);
+
+        let terminado = false;
+
+        const limpiar = () => {
+          window.removeEventListener("message", recibirMensaje);
+          form.remove();
+          iframe.remove();
+        };
+
+        const recibirMensaje = event => {
+          if (!event.data || typeof event.data !== "object") return;
+          if (event.data.token !== token) return;
+
+          terminado = true;
+          limpiar();
+
+          if (event.data.ok) {
+            resolve(event.data);
+          } else {
+            reject(new Error(event.data.error || "Error al subir la fotografía"));
           }
-        }, 60000);
+        };
+
+        window.addEventListener("message", recibirMensaje);
+
+        const timeout = setTimeout(() => {
+          if (terminado) return;
+          terminado = true;
+          limpiar();
+          reject(new Error("Tiempo de espera agotado"));
+        }, 90000);
+
+        const originalResolve = resolve;
+        const originalReject = reject;
+
+        resolve = value => {
+          clearTimeout(timeout);
+          originalResolve(value);
+        };
+
+        reject = error => {
+          clearTimeout(timeout);
+          originalReject(error);
+        };
+
+        form.submit();
       });
     }
   </script>
