@@ -3,332 +3,360 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f1ea">
   <title>Fotos de nuestra boda</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Italianno&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Allura&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+
   <style>
     * { box-sizing: border-box; }
+
     :root {
-      --ink:#5c463b;
-      --muted:#765f52;
-      --gold:#c9a46d;
-      --rose:#cb8276;
-      --rose-dark:#b97065;
-      --panel:rgba(250,239,226,.88);
+      --ink:#4f392f;
+      --ink-soft:#725e52;
+      --gold:#d4a24e;
+      --gold-soft:#e8c88c;
+      --rose:#cf7f70;
+      --rose-dark:#b96f63;
+      --paper:#fffdfa;
+      --panel:rgba(248,239,230,.93);
     }
+
     html, body {
       margin:0;
       min-height:100%;
-      background:#ece5da;
+      background:#f0ebe5;
     }
+
     body {
       font-family:"Cormorant Garamond", Georgia, serif;
       color:var(--ink);
+      -webkit-font-smoothing:antialiased;
+      text-rendering:optimizeLegibility;
     }
+
     .page {
-      width:min(100%, 720px);
-      margin:0 auto;
+      position:relative;
+      width:100%;
       min-height:100svh;
-      background:url("fondo-boda.png") center top / 100% 100% no-repeat;
-      box-shadow:0 12px 44px rgba(70,50,38,.16);
+      margin:0 auto;
+      overflow:hidden;
+      background:
+        url("fondo-boda.png") center top / 100% 100% no-repeat,
+        var(--paper);
+      padding:
+        max(22px, env(safe-area-inset-top))
+        20px
+        max(30px, calc(env(safe-area-inset-bottom) + 22px));
     }
+
+    .frame {
+      position:absolute;
+      inset:20px 18px 20px;
+      border:1.5px solid var(--gold);
+      border-radius:0 0 0 0;
+      pointer-events:none;
+      z-index:0;
+    }
+
+    .frame::after {
+      content:"";
+      position:absolute;
+      inset:5px;
+      border:1px solid rgba(212,162,78,.42);
+      pointer-events:none;
+    }
+
     .content {
-      width:min(80%, 500px);
+      position:relative;
+      z-index:2;
+      width:min(86%, 430px);
       margin:0 auto;
       text-align:center;
-      padding:7rem 0 5rem;
+      padding:72px 0 18px;
     }
+
     .names {
-      font-family:"Italianno", cursive;
-      font-size:clamp(3.1rem, 9vw, 4.3rem);
+      font-family:"Allura", cursive;
+      font-size:clamp(3.35rem, 14vw, 4.35rem);
       line-height:.9;
-      margin:0 0 .35rem;
+      margin:0 0 .2rem;
+      color:#4c342a;
+      white-space:nowrap;
     }
+
     .date {
-      font-size:.85rem;
-      letter-spacing:.28rem;
-      color:var(--muted);
+      font-size:.83rem;
+      letter-spacing:.27rem;
+      color:#9b6a32;
+      text-transform:uppercase;
     }
+
     .rule {
       display:flex;
       align-items:center;
       justify-content:center;
       gap:.7rem;
-      margin:1rem auto 1.25rem;
+      margin:.82rem auto 1rem;
     }
-    .rule::before,.rule::after {
+
+    .rule::before,
+    .rule::after {
       content:"";
-      width:4.7rem;
+      width:4.6rem;
       height:1px;
       background:var(--gold);
     }
+
     .rule span {
-      color:#d98b7e;
-      font-size:1.2rem;
+      color:#d78f7e;
+      font-size:1.55rem;
+      line-height:1;
     }
+
     h1 {
-      font-family:"Italianno", cursive;
+      font-family:"Allura", cursive;
       font-weight:400;
-      font-size:clamp(2.55rem, 7.2vw, 3.5rem);
-      line-height:1;
-      margin:0 0 .7rem;
+      font-size:clamp(2.7rem, 10.8vw, 3.35rem);
+      line-height:.96;
+      margin:0 auto .55rem;
+      color:#4c342a;
     }
+
     .pinkrule {
-      width:9.5rem;
+      width:8.2rem;
       height:2px;
-      margin:0 auto 1rem;
-      background:linear-gradient(90deg,transparent,#da8f82 20%,#da8f82 80%,transparent);
+      margin:0 auto .85rem;
+      background:linear-gradient(90deg,transparent,#de9e8f 18%,#de9e8f 82%,transparent);
     }
+
     .copy {
-      font-size:clamp(1.03rem, 3.3vw, 1.22rem);
-      line-height:1.38;
-      color:#6f5b4f;
+      font-size:1.03rem;
+      line-height:1.32;
+      color:#685449;
+      max-width:23rem;
+      margin:0 auto;
     }
+
+    .copy + .copy {
+      margin-top:.75rem;
+    }
+
     .mesa {
-      width:min(78%, 330px);
-      margin:1.35rem auto 1.15rem;
-      padding:.62rem 1.2rem .75rem;
-      font-family:"Italianno", cursive;
-      font-size:clamp(2.5rem, 7.3vw, 3.2rem);
+      width:min(78%, 300px);
+      margin:1.05rem auto .95rem;
+      padding:.5rem 1rem .62rem;
+      font-family:"Allura", cursive;
+      font-size:2.85rem;
       line-height:1;
-      background:rgba(246,220,210,.82);
-      border:2px solid #d5ad76;
-      border-radius:32px;
-      box-shadow:inset 0 0 0 4px rgba(255,255,255,.55);
+      color:#4d382f;
+      background:rgba(248,225,215,.88);
+      border:1.7px solid var(--gold);
+      border-radius:999px;
+      box-shadow:inset 0 0 0 4px rgba(255,255,255,.62);
     }
-    input[type=file] { display:none; }
+
+    input[type=file] {
+      display:none;
+    }
+
     .picker {
       display:block;
       width:100%;
-      padding:1rem .9rem .9rem;
-      border:2px dashed #c69a63;
-      border-radius:18px;
-      background:var(--panel);
+      padding:.78rem .7rem .7rem;
+      border:1.6px dashed var(--gold);
+      border-radius:14px;
+      background:rgba(255,250,245,.9);
       cursor:pointer;
       -webkit-tap-highlight-color:transparent;
+      transition:transform .12s ease, background .12s ease;
     }
+
+    .picker:active {
+      transform:scale(.993);
+      background:#fff9f3;
+    }
+
     .camera {
       display:block;
-      font-size:1.8rem;
-      margin-bottom:.2rem;
+      font-size:1.55rem;
+      margin-bottom:.08rem;
     }
+
     .picktitle {
       display:block;
-      font-size:.95rem;
-      letter-spacing:.14rem;
+      font-size:.89rem;
+      letter-spacing:.12rem;
       font-weight:600;
+      color:#583f34;
     }
+
     .hint {
       display:block;
-      margin-top:.2rem;
-      font-size:.95rem;
-      color:#806b5e;
+      margin-top:.06rem;
+      font-size:.86rem;
+      color:#806b5f;
     }
+
     .counter {
-      min-height:2.2rem;
-      margin-top:.65rem;
-      padding:.45rem .6rem;
-      background:rgba(236,223,210,.62);
-      font-size:.9rem;
-      color:#887267;
+      min-height:1.9rem;
+      margin-top:.45rem;
+      padding:.34rem .55rem;
+      background:rgba(239,228,217,.7);
+      border-radius:4px;
+      font-size:.84rem;
+      color:#826f64;
     }
+
     button {
       width:100%;
-      margin-top:.7rem;
-      padding:.9rem .7rem;
+      margin-top:.52rem;
+      padding:.78rem .68rem;
       border:0;
-      border-radius:8px;
+      border-radius:7px;
       background:linear-gradient(135deg,var(--rose),var(--rose-dark));
-      color:#fff;
+      color:white;
       font-family:"Cormorant Garamond", Georgia, serif;
-      font-size:1rem;
-      letter-spacing:.09rem;
+      font-size:.96rem;
+      letter-spacing:.075rem;
       cursor:pointer;
-      box-shadow:0 5px 14px rgba(110,68,58,.14);
+      box-shadow:0 5px 13px rgba(110,68,58,.13);
+      -webkit-tap-highlight-color:transparent;
     }
-    button:disabled { opacity:.5; cursor:default; }
+
+    button:disabled {
+      opacity:.55;
+      cursor:default;
+    }
+
     #estado {
-      min-height:1.8rem;
-      margin-top:.8rem;
-      font-size:1rem;
-      line-height:1.35;
+      min-height:1.45rem;
+      margin-top:.48rem;
+      font-size:.86rem;
+      line-height:1.3;
     }
-    .ok { color:#687862; }
-    .err { color:#a45a56; }
+
+    .ok { color:#657b63; }
+    .err { color:#a55b57; }
     .prog { color:#876f63; font-style:italic; }
+
     .footer {
-      margin-top:1.15rem;
+      margin-top:.65rem;
+      padding-bottom:.1rem;
     }
+
     .footerline {
       display:flex;
       align-items:center;
       justify-content:center;
-      gap:.6rem;
-      margin-bottom:.25rem;
+      gap:.55rem;
+      margin-bottom:.15rem;
     }
-    .footerline::before,.footerline::after {
+
+    .footerline::before,
+    .footerline::after {
       content:"";
-      width:5rem;
+      width:4.6rem;
       height:1px;
-      background:var(--gold);
+      background:var(--gold-soft);
     }
-    .footerline span { color:#d78a7d; font-size:1.1rem; }
+
+    .footerline span {
+      color:#d88e7e;
+      font-size:1rem;
+    }
+
     .thanks {
-      font-family:"Italianno", cursive;
-      font-size:clamp(1.85rem, 5.6vw, 2.35rem);
-      line-height:1.05;
+      font-family:"Allura", cursive;
+      font-size:1.8rem;
+      line-height:1.02;
+      color:#5b4035;
     }
+
     .upload-frame {
-      width:0;height:0;border:0;visibility:hidden;position:absolute;
+      width:0;
+      height:0;
+      border:0;
+      visibility:hidden;
+      position:absolute;
     }
-    @media (max-width:520px) {
-      .page { min-height:auto; }
+
+    /* iOS/Android pequeños */
+    @media (max-width:380px) {
       .content {
-        width:80%;
-        padding:6.4rem 0 4rem;
+        width:87%;
+        padding-top:62px;
       }
-      .names { margin-left:3.2rem; }
-      .date { margin-left:2.3rem; letter-spacing:.2rem; }
-      h1 { max-width:95%; }
+      .names { font-size:3.05rem; }
+      h1 { font-size:2.48rem; }
+      .copy { font-size:.96rem; }
+      .mesa { font-size:2.55rem; }
+      .picktitle { font-size:.82rem; letter-spacing:.095rem; }
+      button { font-size:.9rem; }
+    }
+
+    /* Solo para que en ordenador siga centrada y no se estire */
+    @media (min-width:600px) {
+      .page {
+        width:480px;
+        min-height:100vh;
+        box-shadow:0 16px 42px rgba(60,42,30,.16);
+      }
     }
   </style>
-
-<style>
-/* Ajuste fino móvil: mantiene el fondo y mejora el aprovechamiento vertical */
-@media (max-width: 520px) {
-  .content {
-    width: 82% !important;
-    padding: 4.9rem 0 3.2rem !important;
-  }
-
-  .names {
-    font-size: 3.35rem !important;
-    line-height: .9 !important;
-    margin: 0 0 .15rem 2.4rem !important;
-  }
-
-  .date {
-    font-size: .72rem !important;
-    letter-spacing: .18rem !important;
-    margin-left: 1.8rem !important;
-  }
-
-  .rule {
-    margin: .65rem auto .95rem !important;
-  }
-
-  .rule::before,
-  .rule::after {
-    width: 3.8rem !important;
-  }
-
-  h1 {
-    font-size: 2.75rem !important;
-    line-height: .98 !important;
-    margin: 0 0 .45rem !important;
-  }
-
-  .pinkrule {
-    width: 8rem !important;
-    margin-bottom: .7rem !important;
-  }
-
-  .copy {
-    font-size: 1rem !important;
-    line-height: 1.3 !important;
-  }
-
-  .mesa {
-    width: 72% !important;
-    font-size: 2.55rem !important;
-    margin: 1rem auto .9rem !important;
-    padding: .5rem 1rem .6rem !important;
-  }
-
-  .picker {
-    padding: .7rem .7rem .65rem !important;
-    border-radius: 15px !important;
-  }
-
-  .camera {
-    font-size: 1.5rem !important;
-    margin-bottom: .05rem !important;
-  }
-
-  .picktitle {
-    font-size: .82rem !important;
-    letter-spacing: .11rem !important;
-  }
-
-  .hint {
-    font-size: .82rem !important;
-    margin-top: .1rem !important;
-  }
-
-  .counter {
-    min-height: 1.85rem !important;
-    margin-top: .45rem !important;
-    padding: .32rem .5rem !important;
-    font-size: .8rem !important;
-  }
-
-  button {
-    margin-top: .5rem !important;
-    padding: .72rem .6rem !important;
-    font-size: .9rem !important;
-    letter-spacing: .07rem !important;
-  }
-
-  #estado {
-    min-height: 1.45rem !important;
-    margin-top: .55rem !important;
-    font-size: .9rem !important;
-  }
-
-  .footer {
-    margin-top: .7rem !important;
-  }
-
-  .footerline {
-    margin-bottom: .15rem !important;
-  }
-
-  .thanks {
-    font-size: 1.95rem !important;
-    line-height: 1.02 !important;
-  }
-}
-</style>
-
 </head>
+
 <body>
   <div class="page">
+    <div class="frame"></div>
+
     <main class="content">
       <div class="names">Sheyla &amp; Daniel</div>
       <div class="date">3 DE OCTUBRE DE 2026</div>
+
       <div class="rule"><span>♡</span></div>
+
       <h1>¡Queremos ver la boda<br>desde vuestros ojos!</h1>
+
       <div class="pinkrule"></div>
+
       <div class="copy">
         Hay momentos que nosotros no podremos ver…<br>
-        pero vosotros sí.<br><br>
-        Ayudadnos a guardar esas miradas, risas y pequeños instantes
-        que harán inolvidable nuestro día.
+        pero vosotros sí.
       </div>
+
+      <div class="copy">
+        Ayudadnos a guardar esas miradas, risas y pequeños instantes que harán inolvidable nuestro día.
+      </div>
+
       <div class="mesa" id="mesaLabel">Mesa 1</div>
+
       <label class="picker" for="fotos">
         <span class="camera">📷</span>
         <span class="picktitle">SELECCIONAR FOTOGRAFÍAS</span>
         <span class="hint">Puedes seleccionar varias a la vez</span>
       </label>
+
       <input type="file" id="fotos" accept="image/*" multiple onchange="actualizarContador()">
-      <div class="counter" id="contador">Ninguna fotografía seleccionada</div>
-      <button id="boton" onclick="subirFotos()">COMPARTIR NUESTROS RECUERDOS ♡</button>
+
+      <div class="counter" id="contador">
+        Ninguna fotografía seleccionada
+      </div>
+
+      <button id="boton" onclick="subirFotos()">
+        COMPARTIR NUESTROS RECUERDOS ♡
+      </button>
+
       <div id="estado"></div>
+
       <div class="footer">
         <div class="footerline"><span>♡</span></div>
-        <div class="thanks">Gracias por ayudarnos a guardar<br>un pedacito de este día.</div>
+        <div class="thanks">
+          Gracias por ayudarnos a guardar<br>
+          un pedacito de este día.
+        </div>
       </div>
     </main>
   </div>
@@ -347,6 +375,7 @@
     const ENDPOINT = "https://script.google.com/macros/s/AKfycbxGV95qzcF6pOTo3AHpVAWnfiZLJOFG-sOznFpBI2jNffaRk66YvfI7POEomrZVwn84/exec";
     const params = new URLSearchParams(window.location.search);
     const MESA = params.get("mesa") || "1";
+
     document.getElementById("mesaLabel").textContent = "Mesa " + MESA;
 
     const form = document.getElementById("uploadForm");
@@ -362,17 +391,22 @@
       tokenPendiente = null;
 
       if (!resolver) return;
-      event.data.ok
-        ? resolver.resolve(event.data)
-        : resolver.reject(new Error(event.data.error || "Error al subir la fotografía"));
+
+      if (event.data.ok) {
+        resolver.resolve(event.data);
+      } else {
+        resolver.reject(new Error(event.data.error || "Error al subir la fotografía"));
+      }
     });
 
     function actualizarContador() {
       const archivos = document.getElementById("fotos").files;
       document.getElementById("contador").textContent =
-        !archivos.length ? "Ninguna fotografía seleccionada" :
-        archivos.length === 1 ? "1 fotografía seleccionada" :
-        archivos.length + " fotografías seleccionadas";
+        !archivos.length
+          ? "Ninguna fotografía seleccionada"
+          : archivos.length === 1
+          ? "1 fotografía seleccionada"
+          : archivos.length + " fotografías seleccionadas";
     }
 
     async function subirFotos() {
@@ -391,25 +425,38 @@
 
       try {
         for (let i = 0; i < archivos.length; i++) {
-          estado.innerHTML = "<span class='prog'>Guardando recuerdo " + (i + 1) + " de " + archivos.length + "…</span>";
+          estado.innerHTML =
+            "<span class='prog'>Guardando recuerdo " +
+            (i + 1) +
+            " de " +
+            archivos.length +
+            "…</span>";
+
           const base64 = await convertirABase64(archivos[i]);
+
           await enviarArchivo({
             nombre: archivos[i].name,
             tipo: archivos[i].type || "image/jpeg",
             base64
           });
+
           completadas++;
         }
 
         estado.innerHTML =
-          "<span class='ok'>✓ " + completadas +
-          (completadas === 1 ? " fotografía guardada." : " fotografías guardadas.") +
+          "<span class='ok'>✓ " +
+          completadas +
+          (completadas === 1
+            ? " fotografía guardada."
+            : " fotografías guardadas.") +
           "<br>¡Gracias por regalarnos estos recuerdos! ♡</span>";
 
         input.value = "";
         actualizarContador();
+
       } catch (error) {
-        estado.innerHTML = "<span class='err'>No hemos podido subir una fotografía. Inténtalo de nuevo.</span>";
+        estado.innerHTML =
+          "<span class='err'>No hemos podido subir una fotografía. Inténtalo de nuevo.</span>";
         console.error(error);
       }
 
@@ -417,7 +464,7 @@
     }
 
     function convertirABase64(archivo) {
-      return new Promise((resolve,reject) => {
+      return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = e => resolve(e.target.result.split(",")[1]);
         reader.onerror = reject;
@@ -426,9 +473,12 @@
     }
 
     function enviarArchivo(datos) {
-      return new Promise((resolve,reject) => {
-        const token = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2));
-        resolverPendiente = {resolve,reject};
+      return new Promise((resolve, reject) => {
+        const token = crypto.randomUUID
+          ? crypto.randomUUID()
+          : Date.now() + "-" + Math.random().toString(36).slice(2);
+
+        resolverPendiente = { resolve, reject };
         tokenPendiente = token;
 
         document.getElementById("formMesa").value = MESA;
@@ -436,6 +486,7 @@
         document.getElementById("formTipo").value = datos.tipo;
         document.getElementById("formBase64").value = datos.base64;
         document.getElementById("formToken").value = token;
+
         form.action = ENDPOINT;
         form.submit();
 
